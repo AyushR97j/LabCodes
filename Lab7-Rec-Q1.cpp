@@ -16,29 +16,9 @@ map < int, char > secret;
 vector < int > v;
 map < int, int > yo;
 map < int, int > dep;
-
-
-// void depth() {
-
-//     for (int i = 0; i < v.size(); i++) {
-//         int d = 0;
-//         int par, ch;
-//         par = eb[v[i]];
-//         ch = v[i];
-//         while (par != ch) {
-//             d += 1;
-//             ch = par;
-//             par = eb[par];
-//         }
-//         yo[v[i]] = d;
-//         cout<<v[i]<<" "<<d<<endl;
-//     }
-
-//     for (auto i: yo) {
-//         cout << i.second << " ";
-//     }
-//     cout << endl;
-// }
+vector<vector<int>> forAvg;
+unordered_map<int, int> avgForSec;
+unordered_map<int, string> secForSec;
 
 void depth(int i, int currDepth) {
     dep[i] = currDepth;
@@ -49,17 +29,19 @@ void depth(int i, int currDepth) {
     return;
 }
 
-vector < double > avgV;
+// vector < double > avgV;
 
-pair < int, int > avg1(int i) {
+pair < int, int > avg1(int i, int cd) {
 
     if (be[i].size() == 0) {
-        avgV.push_back(age[i]);
+        forAvg.push_back({cd, -i, age[i]});
+        avgForSec[i] = age[i];
         return {age[i], 1};
     }
 
     if      ((be[i].size() == 1) && (be[i][0] == i)) {
-        avgV.push_back(age[i]);
+        forAvg.push_back({cd, -i, age[i]});
+        avgForSec[i] = age[i];
         return {age[i], 1};
     }
 
@@ -70,12 +52,13 @@ pair < int, int > avg1(int i) {
     int count = 1;
     for (int j = 0; j < be[i].size(); j++) {
         if (be[i][j] == i) continue;
-        p = avg1(be[i][j]);
+        p = avg1(be[i][j], cd+1);
         curr += p.first;
         count += p.second;
     }
 
-    avgV.push_back(double((double)curr / count));
+    forAvg.push_back({cd, -i, curr / count});
+    avgForSec[i] = curr/count;
     return {
         curr,
         count
@@ -87,12 +70,21 @@ void sec(int i, string s) {
     // cout<<i<<endl;
     s+=secret[i];
     // cout<<s<<" ";
-    cout<<s<<" ";
+    //cout<<s<<" ";
+    secForSec[i] = s;
     for(int j = 0; j < be[i].size(); j++) {
         if(i == be[i][j]) continue;
         sec(be[i][j], s);
     }
     
+}
+
+bool compa(int i, int j) {
+    if(avgForSec[i] > avgForSec[j]) return true;
+    if(avgForSec[i] < avgForSec[j]) return false;
+    if(secForSec[i].length() < secForSec[j].length()) return true;
+    if(secForSec[i].length() > secForSec[j].length()) return false;
+    return i > j;
 }
 
 int main() {
@@ -115,13 +107,20 @@ int main() {
             break;
         }
         if (s == "average") {
-            avg1(boss);
-            for (auto i: avgV) cout << i << " ";
+            avg1(boss, 0);
+            sort(forAvg.begin(), forAvg.end());
+            for (auto i: forAvg) cout << i[2] << " ";
             cout << endl;
         }
         if (s == "secret") {
+            avg1(boss, 0);
             sec(boss, "");
+            sort(v.begin(), v.end(), compa);
             //cout<<be[1].size()<<endl;
+            for(auto i : v) {
+                cout<<secForSec[i]<<" ";
+            }
+            cout<<endl;
         }
 
         int x1 = 0;
